@@ -1,0 +1,129 @@
+export interface RawRunProperties {
+  status?: string;
+  code?: string;
+  startTime?: string;
+  endTime?: string;
+}
+
+export interface RawRun {
+  properties?: RawRunProperties;
+}
+
+export interface RawActionError {
+  message?: string;
+  code?: string;
+}
+
+export interface RawActionResultProperties {
+  status?: string;
+  code?: string;
+  error?: RawActionError;
+  inputsLink?: { uri?: string };
+  outputsLink?: { uri?: string };
+}
+
+export interface RawActionResult {
+  name?: string;
+  properties?: RawActionResultProperties;
+}
+
+export interface RawActionList {
+  value?: RawActionResult[];
+}
+
+export interface RunActionView {
+  name: string;
+  status: string;
+  code?: string;
+  errorMessage?: string;
+}
+
+export interface RunView {
+  status: string;
+  code?: string;
+  start: string;
+  end: string;
+  actions: RunActionView[];
+}
+
+export interface RawRunListItem {
+  name?: string;
+  properties?: RawRunProperties;
+}
+
+export interface RawRunList {
+  value?: RawRunListItem[];
+}
+
+export interface RunListItemView {
+  runId: string;
+  status: string;
+  start: string;
+  end: string;
+}
+
+function errorMessage(error: RawActionError | undefined): string | undefined {
+  if (!error) return undefined;
+  return error.message || error.code || undefined;
+}
+
+export function buildRunView(run: RawRun, actionList: RawActionList): RunView {
+  const props = run.properties ?? {};
+  const actions = (actionList.value ?? []).map((item) => {
+    const aprops = item.properties ?? {};
+    const view: RunActionView = {
+      name: item.name ?? "?",
+      status: aprops.status ?? "?",
+    };
+    if (aprops.code) view.code = aprops.code;
+    const message = errorMessage(aprops.error);
+    if (message) view.errorMessage = message;
+    return view;
+  });
+
+  const view: RunView = {
+    status: props.status ?? "?",
+    start: props.startTime ?? "?",
+    end: props.endTime ?? "?",
+    actions,
+  };
+  if (props.code) view.code = props.code;
+  return view;
+}
+
+export function buildRunListItems(list: RawRunList, top: number): RunListItemView[] {
+  return (list.value ?? []).slice(0, top).map((item) => {
+    const props = item.properties ?? {};
+    return {
+      runId: item.name ?? "?",
+      status: props.status ?? "?",
+      start: props.startTime ?? "?",
+      end: props.endTime ?? "?",
+    };
+  });
+}
+
+export interface RepetitionView {
+  name: string;
+  status: string;
+  code?: string;
+  errorMessage?: string;
+  inputsUri?: string;
+  outputsUri?: string;
+}
+
+export function buildRepetitionViews(actionList: RawActionList): RepetitionView[] {
+  return (actionList.value ?? []).map((item) => {
+    const props = item.properties ?? {};
+    const view: RepetitionView = {
+      name: item.name ?? "?",
+      status: props.status ?? "?",
+    };
+    if (props.code) view.code = props.code;
+    const message = errorMessage(props.error);
+    if (message) view.errorMessage = message;
+    if (props.inputsLink?.uri) view.inputsUri = props.inputsLink.uri;
+    if (props.outputsLink?.uri) view.outputsUri = props.outputsLink.uri;
+    return view;
+  });
+}
