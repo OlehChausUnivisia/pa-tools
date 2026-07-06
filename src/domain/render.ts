@@ -104,7 +104,9 @@ export function renderRun(view: RunView, showAll: boolean): string {
   for (const action of shown) {
     let line = `  - ${action.name}: ${action.status}`;
     if (action.code) line += ` (${action.code})`;
+    if (action.durationMs !== undefined) line += `  [${action.durationMs}ms]`;
     lines.push(line);
+    if (action.start || action.end) lines.push(`      start: ${action.start ?? "?"}  end: ${action.end ?? "?"}`);
     if (action.errorMessage) lines.push(`      error: ${action.errorMessage}`);
   }
 
@@ -128,7 +130,9 @@ export function renderRepetitions(reps: RepetitionView[]): string {
   for (const rep of reps) {
     let line = `  - ${rep.name}: ${rep.status}`;
     if (rep.code) line += ` (${rep.code})`;
+    if (rep.durationMs !== undefined) line += `  [${rep.durationMs}ms]`;
     lines.push(line);
+    if (rep.start || rep.end) lines.push(`      start:   ${rep.start ?? "?"}  end: ${rep.end ?? "?"}`);
     if (rep.errorMessage) lines.push(`      error:   ${rep.errorMessage}`);
     if (rep.inputsUri) lines.push(`      inputs:  ${rep.inputsUri}`);
     if (rep.outputsUri) lines.push(`      outputs: ${rep.outputsUri}`);

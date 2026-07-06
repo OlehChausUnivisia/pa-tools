@@ -20,6 +20,8 @@ export interface RawActionResultProperties {
   error?: RawActionError;
   inputsLink?: { uri?: string };
   outputsLink?: { uri?: string };
+  startTime?: string;
+  endTime?: string;
 }
 
 export interface RawActionResult {
@@ -36,6 +38,15 @@ export interface RunActionView {
   status: string;
   code?: string;
   errorMessage?: string;
+  start?: string;
+  end?: string;
+  durationMs?: number;
+}
+
+function durationMs(start: string | undefined, end: string | undefined): number | undefined {
+  if (!start || !end) return undefined;
+  const ms = new Date(end).getTime() - new Date(start).getTime();
+  return Number.isFinite(ms) ? ms : undefined;
 }
 
 export interface RunView {
@@ -78,6 +89,10 @@ export function buildRunView(run: RawRun, actionList: RawActionList): RunView {
     if (aprops.code) view.code = aprops.code;
     const message = errorMessage(aprops.error);
     if (message) view.errorMessage = message;
+    if (aprops.startTime) view.start = aprops.startTime;
+    if (aprops.endTime) view.end = aprops.endTime;
+    const duration = durationMs(aprops.startTime, aprops.endTime);
+    if (duration !== undefined) view.durationMs = duration;
     return view;
   });
 
@@ -110,6 +125,9 @@ export interface RepetitionView {
   errorMessage?: string;
   inputsUri?: string;
   outputsUri?: string;
+  start?: string;
+  end?: string;
+  durationMs?: number;
 }
 
 export function buildRepetitionViews(actionList: RawActionList): RepetitionView[] {
@@ -124,6 +142,10 @@ export function buildRepetitionViews(actionList: RawActionList): RepetitionView[
     if (message) view.errorMessage = message;
     if (props.inputsLink?.uri) view.inputsUri = props.inputsLink.uri;
     if (props.outputsLink?.uri) view.outputsUri = props.outputsLink.uri;
+    if (props.startTime) view.start = props.startTime;
+    if (props.endTime) view.end = props.endTime;
+    const duration = durationMs(props.startTime, props.endTime);
+    if (duration !== undefined) view.durationMs = duration;
     return view;
   });
 }

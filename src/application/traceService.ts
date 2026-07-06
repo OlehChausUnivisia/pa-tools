@@ -9,14 +9,23 @@ export class TraceService {
     private readonly selectionStore: SelectionStore
   ) {}
 
-  async listTraces(typenameContains: string, top: number | undefined): Promise<TraceEntryView[]> {
+  async listTraces(
+    typenameContains: string,
+    top: number | undefined,
+    before?: string,
+    skip?: number
+  ): Promise<TraceEntryView[]> {
     const selection = await this.selectionStore.load();
     const { orgUrl } = requireEnvironment(selection);
 
-    const topValue = top ?? 10;
-    const query =
+    const topValue = Math.min(top ?? 10, 20);
+    let filter = `contains(typename,'${typenameContains}')`;
+    if (before) filter += ` and createdon lt ${before}`;
+
+    let query =
       "plugintracelogs?$select=typename,messageblock,exceptiondetails,performanceexecutionduration,createdon" +
-      `&$orderby=createdon desc&$filter=contains(typename,'${typenameContains}')&$top=${topValue}`;
+      `&$orderby=createdon desc&$filter=${filter}&$top=${topValue}`;
+    if (skip) query += `&$skip=${skip}`;
 
     const raw = await this.dataverse.get<RawTraceList>(orgUrl, query);
     return buildTraceEntries(raw);

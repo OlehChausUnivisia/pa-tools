@@ -29,7 +29,8 @@ export function registerRunTools(server: McpServer, runService: RunService): voi
     {
       title: "Get a flow run's status and failed actions",
       description:
-        "Print a flow run's status/code/start/end time, then list non-succeeded actions with status, code, and error message (or all actions if `all` is set).",
+        "Print a flow run's status/code/start/end time, then list non-succeeded actions with status, code, error message, start/end time, and duration in ms " +
+        "(or all actions if `all` is set — pass `all: true` to see per-action durations for every action, e.g. to find which action(s) account for a slow run).",
       inputSchema: {
         flowId: z.string().describe(FLOW_API_ID_HINT),
         runId: z.string().describe(RUN_ID_HINT),
@@ -52,7 +53,7 @@ export function registerRunTools(server: McpServer, runService: RunService): voi
       title: "List repetitions of a looped/scoped action in a run",
       description:
         "List repetitions of an action that runs multiple times inside a flow run — an action nested inside a Foreach loop, or inside a Scope with concurrency: " +
-        "repetition name (index path), status, code, error message (this is usually where the real template error lives), and inputs/outputs content-link URIs (feed these to pa_content). " +
+        "repetition name (index path), status, code, error message (this is usually where the real template error lives), start/end time and duration in ms, and inputs/outputs content-link URIs (feed these to pa_content). " +
         "actionName must be a child action inside the loop/scope, not the Foreach or Scope action's own name — the container itself has no repetitions.",
       inputSchema: {
         flowId: z.string().describe(FLOW_API_ID_HINT),
