@@ -1,6 +1,6 @@
 import type { ActionTreeNode, FlowListItem, FlowSummary } from "./flow.js";
 import type { RepetitionView, RunListItemView, RunView } from "./run.js";
-import type { TraceEntryView } from "./trace.js";
+import type { TraceDetailView, TraceEntryView } from "./trace.js";
 import type { EnvironmentInfo } from "./environment.js";
 import type { SolutionInfo } from "./solution.js";
 import type { Selection } from "./selection.js";
@@ -146,10 +146,19 @@ export function renderTrace(entries: TraceEntryView[]): string {
   }
   const lines: string[] = [];
   for (const entry of entries) {
-    lines.push(`- ${entry.typename}  createdon=${entry.createdon}  duration=${entry.durationMs}ms`);
+    lines.push(`- [${entry.id}] ${entry.typename}  createdon=${entry.createdon}  duration=${entry.durationMs}ms`);
     if (entry.message) lines.push(`    message:   ${entry.message}`);
     if (entry.exception) lines.push(`    exception: ${entry.exception}`);
   }
+  return lines.join("\n");
+}
+
+export function renderTraceDetail(entry: TraceDetailView): string {
+  const lines: string[] = [
+    `${entry.typename}  createdon=${entry.createdon}  duration=${entry.durationMs}ms  id=${entry.id}`,
+  ];
+  if (entry.message) lines.push(`\nmessage:\n${entry.message}`);
+  if (entry.exception) lines.push(`\nexception:\n${entry.exception}`);
   return lines.join("\n");
 }
 
