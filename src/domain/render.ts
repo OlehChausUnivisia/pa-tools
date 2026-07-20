@@ -86,7 +86,7 @@ export function renderJson(value: unknown): string {
   return JSON.stringify(value, null, 2);
 }
 
-export function renderRun(view: RunView, showAll: boolean): string {
+export function renderRun(view: RunView, showAll: boolean, includeContentLinks: boolean): string {
   const lines = [`Run status: ${view.status}${view.code ? `  code=${view.code}` : ""}`, `  start: ${view.start}`, `  end:   ${view.end}`];
 
   if (view.actions.length === 0) {
@@ -108,6 +108,8 @@ export function renderRun(view: RunView, showAll: boolean): string {
     lines.push(line);
     if (action.start || action.end) lines.push(`      start: ${action.start ?? "?"}  end: ${action.end ?? "?"}`);
     if (action.errorMessage) lines.push(`      error: ${action.errorMessage}`);
+    if (includeContentLinks && action.inputsUri) lines.push(`      inputs:  ${action.inputsUri}`);
+    if (includeContentLinks && action.outputsUri) lines.push(`      outputs: ${action.outputsUri}`);
   }
 
   return lines.join("\n");

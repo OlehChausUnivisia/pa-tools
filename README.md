@@ -60,7 +60,7 @@ Once an environment (and solution, where needed) is selected:
 - `pa_flow` — read one flow's definition (`summary` / `tree` / `raw` / a single
   `action`).
 - `pa_runs` — list a flow's recent runs (run ID, status, start/end time).
-- `pa_run` — a flow run's status and failed actions.
+- `pa_run` — a flow run's status and failed actions; optionally includes their inputs/outputs content links.
 - `pa_reps` — repetitions of a looped/scoped action within a run.
 - `pa_content` — fetch a SAS content-link URL from `pa_run`/`pa_reps` output.
 - `pa_trace` — Dataverse plugin trace logs by typename substring.
@@ -88,4 +88,3 @@ column that matches the tool you're calling.
 npm run dev         # tsup --watch
 npm run typecheck    # tsc --noEmit, no build output
 ```
-

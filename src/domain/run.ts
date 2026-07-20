@@ -38,6 +38,8 @@ export interface RunActionView {
   status: string;
   code?: string;
   errorMessage?: string;
+  inputsUri?: string;
+  outputsUri?: string;
   start?: string;
   end?: string;
   durationMs?: number;
@@ -89,6 +91,8 @@ export function buildRunView(run: RawRun, actionList: RawActionList): RunView {
     if (aprops.code) view.code = aprops.code;
     const message = errorMessage(aprops.error);
     if (message) view.errorMessage = message;
+    if (aprops.inputsLink?.uri) view.inputsUri = aprops.inputsLink.uri;
+    if (aprops.outputsLink?.uri) view.outputsUri = aprops.outputsLink.uri;
     if (aprops.startTime) view.start = aprops.startTime;
     if (aprops.endTime) view.end = aprops.endTime;
     const duration = durationMs(aprops.startTime, aprops.endTime);

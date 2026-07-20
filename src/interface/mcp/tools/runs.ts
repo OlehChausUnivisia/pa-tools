@@ -38,12 +38,22 @@ export function registerRunTools(server: McpServer, runService: RunService): voi
           .boolean()
           .optional()
           .describe("If true, list every action regardless of status (default: only non-succeeded actions)."),
+        includeContentLinks: z
+          .boolean()
+          .optional()
+          .describe(
+            "If true, include pre-signed inputs/outputs content-link URIs for the listed actions (default: false). Feed a URI to pa_content."
+          ),
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ flowId, runId, all }) =>
+    async ({ flowId, runId, all, includeContentLinks }) =>
       runToolAndReport(async () =>
-        renderRun(await runService.getRun(asFlowApiId(flowId), asRunId(runId)), Boolean(all))
+        renderRun(
+          await runService.getRun(asFlowApiId(flowId), asRunId(runId)),
+          Boolean(all),
+          Boolean(includeContentLinks)
+        )
       )
   );
 
