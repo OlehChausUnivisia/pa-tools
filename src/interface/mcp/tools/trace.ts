@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { TraceService } from "../../../application/traceService.js";
 import { renderTrace, renderTraceDetail } from "../../../domain/render.js";
+import { ValidationError } from "../../../ports/errors.js";
 import { runToolAndReport } from "../result.js";
 
 export function registerTraceTools(server: McpServer, traceService: TraceService): void {
@@ -52,7 +53,7 @@ export function registerTraceTools(server: McpServer, traceService: TraceService
           return renderTraceDetail(await traceService.getTrace(id, grep));
         }
         if (!typenameContains) {
-          throw new Error("typenameContains is required in list mode (or pass `id` for detail mode).");
+          throw new ValidationError("typenameContains is required in list mode (or pass `id` for detail mode).");
         }
         return renderTrace(await traceService.listTraces(typenameContains, top, before, skip));
       })
